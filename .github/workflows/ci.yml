@@ -8,7 +8,7 @@ on:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
 
     steps:
       - uses: actions/checkout@v4
@@ -52,6 +52,16 @@ jobs:
 
       - name: ESPHome config validate
         run: make esphome-validate
+
+      - name: Cache PlatformIO toolchains
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('esphome/meeting-sign.yaml') }}
+          restore-keys: pio-${{ runner.os }}-
+
+      - name: ESPHome compile
+        run: make esphome-compile
 
       - name: Docker image builds
         run: docker build -t doorplate-diy:ci .

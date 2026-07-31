@@ -182,8 +182,8 @@ display:
     model: 4.20in  # Waveshare 4.2" B&W — matches Standard kit
     update_interval: never  # we drive updates manually on boot
     rotation: 0
+    # `it` is the display, supplied by ESPHome as the lambda's parameter.
     lambda: |-
-      auto it = id(eink);
       const int W = it.get_width();
       const int H = it.get_height();
       const int margin = 16;

@@ -1,5 +1,5 @@
-.PHONY: install-dev test lint format html-check esphome-validate preview dev ci clean \
-        docker-build docker-up docker-down docker-logs flash
+.PHONY: install-dev test lint format html-check esphome-validate esphome-compile \
+        preview dev ci clean docker-build docker-up docker-down docker-logs flash
 
 install-dev:
 	pip install -r server/requirements-dev.txt
@@ -22,6 +22,11 @@ html-check:
 esphome-validate:
 	esphome config esphome/meeting-sign.yaml
 
+# `esphome config` checks the YAML schema only. Errors inside a `lambda:`
+# block are C++ and pass validation, so build the firmware too.
+esphome-compile:
+	esphome compile esphome/meeting-sign.yaml
+
 preview:
 	python server/render_preview.py
 
@@ -40,7 +45,7 @@ flash:
 	@echo "Fetched esphome/doorplate-$(ROOM).yaml from $(DOORPLATE_SERVER)"
 	esphome run esphome/doorplate-$(ROOM).yaml
 
-ci: lint test html-check esphome-validate
+ci: lint test html-check esphome-validate esphome-compile
 
 docker-build:
 	docker compose build
