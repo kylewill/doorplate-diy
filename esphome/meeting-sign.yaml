@@ -31,6 +31,10 @@ esphome:
           request_headers:
             X-Doorplate-Token: "${doorplate_token}"
           capture_response: true
+          # A /status payload outgrows ESPHome's 1kB default once a room has
+          # a few schedule rows. A truncated body fails to parse and the sign
+          # redraws with stale globals instead of erroring, so keep headroom.
+          max_response_buffer_size: 4kB
           on_response:
             then:
               - lambda: |-
