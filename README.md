@@ -580,6 +580,18 @@ or any 5×7" frame with ≥25 mm cavity depth behind the glass.
 > for this combo is on the roadmap alongside ESPHome's `epaper_spi`
 > support for Spectra 6.
 
+### All-in-one alternative — Elecrow CrowPanel 4.2(E) (~$41)
+
+| Part                                     | Est. cost | Link                                                            |
+| ---------------------------------------- | --------: | --------------------------------------------------------------- |
+| Elecrow CrowPanel ESP32 Display 4.2" (E) |    $33    | https://www.elecrow.com/crowpanel-esp32-e-paper-hmi-display.html |
+| USB-C cable + 5 V / 1 A adapter          |     $8    | Any phone charger works (you probably have one)                 |
+
+Board and panel on one PCB in its own case — no FPC seating, no picture
+frame, no wiring. Fewer parts than either kit above, at the cost of being
+fixed to a 400×300 mono panel. Buy the green-sticker revision (see
+[Wiring](#elecrow-crowpanel-esp32-display-42e)).
+
 ## Power
 
 Two ways to run the sign:
@@ -641,6 +653,33 @@ mapping is fixed:
 If you're using a bare ESP32 + loose panel instead of the driver board,
 wire per the table above.
 
+### Elecrow CrowPanel ESP32 Display 4.2(E)
+
+An all-in-one board — ESP32-S3 and a 400×300 mono panel on one PCB, already
+cased. Nothing to wire and no frame needed. Profile:
+`boards/crowpanel-esp32s3-4.2.yaml`.
+
+| Panel signal  | ESP32-S3 GPIO |
+| ------------- | ------------: |
+| BUSY          | GPIO48        |
+| RESET         | GPIO47        |
+| DC            | GPIO46        |
+| CS            | GPIO45        |
+| CLK (SCLK)    | GPIO12        |
+| MOSI          | GPIO11        |
+| display power | GPIO7         |
+| board power   | GPIO41        |
+
+Two things to know: both power pins must be driven high or every refresh
+stalls, and the panel needs its own driver
+(`esphome/components/crowpanel_epaper/`) because ESPHome's stock
+`waveshare_epaper` models under-drive it. The profile handles both.
+
+> **Buy the green-sticker revision.** Elecrow ships this SKU with two
+> incompatible display controllers, distinguished only by a green circular
+> sticker on the back. This profile drives the green-sticker (UC8176) one.
+> Most of Elecrow's own documentation for the SKU describes the other.
+
 ## File structure
 
 ```
@@ -682,7 +721,10 @@ doorplate-diy/
     ├── display-lambda.yaml        # the placard layout, shared by all boards
     ├── boards/                    # one profile per supported board
     │   ├── README.md
-    │   └── waveshare-esp32-driver-board.yaml
+    │   ├── waveshare-esp32-driver-board.yaml
+    │   └── crowpanel-esp32s3-4.2.yaml
+    ├── components/
+    │   └── crowpanel_epaper/      # UC8176 driver for the CrowPanel panel
     ├── secrets.yaml               # gitignored template
     └── fonts/                     # gitignored — drop Roboto TTFs here
 ```

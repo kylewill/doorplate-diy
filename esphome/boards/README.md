@@ -11,9 +11,10 @@ packages:
   board: !include boards/waveshare-esp32-driver-board.yaml
 ```
 
-| Profile | Hardware |
-| --- | --- |
-| `waveshare-esp32-driver-board.yaml` | Waveshare ESP32 Driver Board + 4.2" B&W |
+| Profile | Hardware | Verified on hardware |
+| --- | --- | --- |
+| `waveshare-esp32-driver-board.yaml` | Waveshare ESP32 Driver Board + 4.2" B&W | no |
+| `crowpanel-esp32s3-4.2.yaml` | Elecrow CrowPanel ESP32 Display 4.2(E) | yes |
 
 ## Adding a board
 
@@ -37,3 +38,15 @@ Some ESPHome drivers wait on BUSY before returning and some do not, and BUSY
 itself can drop well before a refresh actually finishes. So the delay is belt
 and braces: if a new board shows a partial or inverted frame, raise
 `sleep_settle` before suspecting anything else.
+
+## A matching controller does not mean a working driver
+
+The CrowPanel is a 400×300 UC8176 — the same controller family ESPHome's
+`4.20in` model targets — and that model still cannot drive it. Stock LUTs run
+VDH/VDL at `0x2B` where Elecrow's use `0x3F`, so black reaches black and white
+never clears. Hence `components/crowpanel_epaper/`.
+
+If a panel you are adding draws *something* but not cleanly, suspect drive
+voltages and waveform LUTs rather than wiring, and test with large areas of
+solid black and solid white — partial failures are invisible in anything
+subtler.

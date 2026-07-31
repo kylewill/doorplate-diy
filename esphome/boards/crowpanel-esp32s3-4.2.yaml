@@ -1,0 +1,47 @@
+# Elecrow CrowPanel ESP32 Display 4.2(E) — SKU DIE07300S v1.2.
+# ESP32-S3-WROOM-1-N8R8, 400x300 mono UC8176, CH340 USB serial.
+#
+# Elecrow sells this SKU with two incompatible display controllers, marked
+# only by a green circular sticker on the back. This profile drives the
+# green-sticker (UC8176) revision. The panel bus has no MISO line, so the
+# revision cannot be detected in software.
+
+substitutions:
+  # The crowpanel_epaper component holds the rails for its own settle_time
+  # before returning, so only a short tail is needed here.
+  sleep_settle: "500ms"
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [crowpanel_epaper]
+
+esp32:
+  board: esp32-s3-devkitc-1
+  flash_size: 8MB
+  framework:
+    type: arduino
+
+# The CH340 is on UART0. An S3 logs to native USB-CDC by default, which on
+# this board goes nowhere — the serial port stays silent and the firmware
+# looks dead when it is running fine.
+logger:
+  hardware_uart: UART0
+
+# From the board silkscreen: LCD_SPI_CLK 12, LCD_SPI_MOSI 11.
+spi:
+  clk_pin: GPIO12
+  mosi_pin: GPIO11
+
+display:
+  - platform: crowpanel_epaper
+    id: eink
+    cs_pin: GPIO45
+    dc_pin: GPIO46
+    busy_pin: GPIO48
+    reset_pin: GPIO47
+    power_pins: [GPIO7, GPIO41] # display power, board power
+    update_interval: never # updates are driven manually on boot
+    rotation: 0
+    lambda: !include ../display-lambda.yaml
