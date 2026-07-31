@@ -4,8 +4,11 @@ repos:
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
+      # ESPHome configs use custom tags (!include, !secret) and lambda block
+      # scalars that a plain YAML parser rejects. `make esphome-validate` is
+      # what checks these files.
       - id: check-yaml
-        exclude: ^esphome/meeting-sign\.yaml$
+        exclude: ^esphome/
       - id: check-added-large-files
 
   - repo: https://github.com/astral-sh/ruff-pre-commit

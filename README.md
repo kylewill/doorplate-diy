@@ -611,10 +611,23 @@ car, use cells with a built-in protection circuit (most do).
 
 ## Wiring
 
-Both kits use Waveshare's ESP32 Driver Board, which is a drop-in HAT for
-their e-paper panels. The driver board has a 24-pin FPC connector that
-accepts Waveshare e-paper panels directly — no loose wires required. The
-GPIO → panel mapping is fixed:
+Pinouts live in **board profiles** under `esphome/boards/`, not in
+`meeting-sign.yaml`. Pick your hardware by editing one line at the top of
+`meeting-sign.yaml`:
+
+```yaml
+packages:
+  board: !include boards/waveshare-esp32-driver-board.yaml
+```
+
+See [`esphome/boards/README.md`](esphome/boards/README.md) for how to add
+another.
+
+### Waveshare ESP32 Driver Board
+
+A drop-in HAT for Waveshare's e-paper panels, with a 24-pin FPC connector
+that accepts them directly — no loose wires required. The GPIO → panel
+mapping is fixed:
 
 | Panel signal | ESP32 GPIO |
 | ------------ | ---------: |
@@ -626,7 +639,7 @@ GPIO → panel mapping is fixed:
 | MOSI         | GPIO14     |
 
 If you're using a bare ESP32 + loose panel instead of the driver board,
-wire per the table above and verify `esphome/meeting-sign.yaml` matches.
+wire per the table above.
 
 ## File structure
 
@@ -647,7 +660,8 @@ doorplate-diy/
 ├── ops/
 │   └── com.dataandoperations.doorplate.plist
 ├── scripts/
-│   └── make_ics.py                # dev helper for generating test ICS feeds
+│   ├── make_ics.py                # dev helper for generating test ICS feeds
+│   └── compile_boards.sh          # builds every board profile (CI + local)
 ├── graphics/
 │   └── generate_doorplate_graphics.py  # regenerates docs/*.png (Docker-based)
 ├── server/
@@ -664,7 +678,11 @@ doorplate-diy/
 │       ├── index.html             # control panel (vanilla JS)
 │       └── themes/                # ink.css / terminal.css / newsprint.css
 └── esphome/
-    ├── meeting-sign.yaml
+    ├── meeting-sign.yaml          # app logic; picks a board profile at the top
+    ├── display-lambda.yaml        # the placard layout, shared by all boards
+    ├── boards/                    # one profile per supported board
+    │   ├── README.md
+    │   └── waveshare-esp32-driver-board.yaml
     ├── secrets.yaml               # gitignored template
     └── fonts/                     # gitignored — drop Roboto TTFs here
 ```

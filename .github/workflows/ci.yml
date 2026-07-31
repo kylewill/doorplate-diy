@@ -57,10 +57,10 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.platformio
-          key: pio-${{ runner.os }}-${{ hashFiles('esphome/meeting-sign.yaml') }}
+          key: pio-${{ runner.os }}-${{ hashFiles('esphome/boards/*.yaml') }}
           restore-keys: pio-${{ runner.os }}-
 
-      - name: ESPHome compile
+      - name: ESPHome compile (every board profile)
         run: make esphome-compile
 
       - name: Docker image builds

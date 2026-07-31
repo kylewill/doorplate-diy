@@ -1,0 +1,82 @@
+# The placard layout, shared by every board profile in boards/.
+#
+# It lives outside the profiles because ESPHome merges packages by
+# concatenating lists rather than matching `id`. A profile contributing a
+# partial `display:` entry would produce two displays sharing one id, so each
+# profile declares its whole display block and pulls the layout in here.
+#
+# `it` is the display, supplied by ESPHome as the lambda's parameter.
+|-
+  const int W = it.get_width();
+  const int H = it.get_height();
+  const int margin = 16;
+  int y = margin;
+
+  // Title
+  it.printf(margin, y, id(font_title), "%s", id(room_name).c_str());
+  y += 42;
+
+  // Availability badge — width computed from text to match render_preview.py.
+  // B&W panel: filled black box for busy, outlined for free. When the
+  // status_animation_flash global is set (during the 2-frame animation),
+  // invert the fill so the badge visibly "blinks" on refresh.
+  const std::string &label_str = id(status_label);
+  const char *label = label_str.c_str();
+  const int badge_pad_x = 8;
+  const int badge_h = 22;
+  int tx, ty, tw, th;
+  it.get_text_bounds(0, 0, label, id(font_badge), TextAlign::TOP_LEFT, &tx, &ty, &tw, &th);
+  int badge_w = tw + badge_pad_x * 2;
+  bool filled = !id(available);
+  if (id(status_animation_flash)) filled = !filled;
+  if (filled) {
+    it.filled_rectangle(margin, y, badge_w, badge_h);
+    it.printf(margin + badge_pad_x, y + 3, id(font_badge), COLOR_OFF, "%s", label);
+  } else {
+    it.rectangle(margin, y, badge_w, badge_h);
+    it.printf(margin + badge_pad_x, y + 3, id(font_badge), "%s", label);
+  }
+  y += badge_h + 12;
+
+  // Schedule — schedule_lines is pipe-delimited, render up to 4 lines
+  std::string s = id(schedule_lines);
+  if (s.empty()) {
+    it.printf(margin, y, id(font_body), "No meetings scheduled");
+    y += 24;
+  } else {
+    int count = 0;
+    size_t start = 0;
+    while (start < s.size() && count < 4) {
+      size_t pipe = s.find('|', start);
+      std::string line = (pipe == std::string::npos) ? s.substr(start) : s.substr(start, pipe - start);
+      it.printf(margin, y, id(font_body), "%s", line.c_str());
+      y += 24;
+      count++;
+      if (pipe == std::string::npos) break;
+      start = pipe + 1;
+    }
+  }
+
+  // Divider
+  y += 6;
+  it.line(margin, y, W - margin, y);
+  y += 10;
+
+  // Joke Q/A
+  if (!id(joke_q).empty()) {
+    it.printf(margin, y, id(font_mono), "Q: %s", id(joke_q).c_str());
+    y += 20;
+  }
+  if (!id(joke_a).empty()) {
+    it.printf(margin, y, id(font_mono), "A: %s", id(joke_a).c_str());
+    y += 20;
+  }
+
+  // Footer
+  int footer_y = H - margin - 14;
+  it.line(margin, footer_y - 6, W - margin, footer_y - 6);
+  it.printf(margin, footer_y, id(font_small), "%s",
+            id(time_display).empty()
+              ? (id(last_updated).empty() ? "not pushed yet" : id(last_updated).c_str())
+              : id(time_display).c_str());
+  it.printf(W - margin, footer_y, id(font_small), TextAlign::TOP_RIGHT, "doorplate-diy");

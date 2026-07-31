@@ -1,0 +1,31 @@
+# Waveshare ESP32 Driver Board (v2.3) + Waveshare 4.2" B&W e-paper.
+# The Standard kit in the README.
+
+substitutions:
+  # Held after the refresh before entering deep sleep. E-paper keeps painting
+  # after the driver returns, and `4.20in` issues DISPLAY REFRESH without
+  # waiting on BUSY — so this delay is what keeps the rails up until the image
+  # has settled. Raise it first if a frame ever lands half-drawn or inverted.
+  sleep_settle: "2s"
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+# Standard e-paper HAT pinout, fixed by the driver board's 24-pin FPC socket.
+spi:
+  clk_pin: GPIO13
+  mosi_pin: GPIO14
+
+display:
+  - platform: waveshare_epaper
+    id: eink
+    cs_pin: GPIO15
+    dc_pin: GPIO27
+    busy_pin: GPIO25
+    reset_pin: GPIO26
+    model: 4.20in # Waveshare 4.2" B&W
+    update_interval: never # updates are driven manually on boot
+    rotation: 0
+    lambda: !include ../display-lambda.yaml

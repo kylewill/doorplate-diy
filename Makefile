@@ -23,9 +23,9 @@ esphome-validate:
 	esphome config esphome/meeting-sign.yaml
 
 # `esphome config` checks the YAML schema only. Errors inside a `lambda:`
-# block are C++ and pass validation, so build the firmware too.
+# block are C++ and pass validation, so build the firmware for every board.
 esphome-compile:
-	esphome compile esphome/meeting-sign.yaml
+	sh scripts/compile_boards.sh
 
 preview:
 	python server/render_preview.py
